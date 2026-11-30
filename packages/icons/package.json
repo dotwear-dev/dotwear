@@ -1,6 +1,6 @@
 {
   "name": "@dotwear/icons",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Pixel-perfect pixel-art icons for the web (SVG, React, palette CSS variables)",
   "keywords": [
     "icons",
