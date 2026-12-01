@@ -88,3 +88,26 @@ test.describe("JavaScript が動かないとき", () => {
     await expect(group.locator('[data-platform="flutter"][role="tabpanel"]')).toBeVisible();
   });
 });
+
+test("Plain style で普通の文書の見た目に切り替わり、見本は Dotwear のまま、次のページにも引き継がれる", async ({ page }) => {
+  await page.goto("/components/button/");
+  const toggle = page.locator("[data-style-toggle]");
+  await expect(toggle).toHaveText("Plain style");
+  const fontOf = (selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(await fontOf("main h1")).toContain("DotGothic16");
+
+  await toggle.click();
+  // ボタンの名前は、次に押したときに切り替わる先の見た目になる
+  await expect(toggle).toHaveAccessibleName("Dotwear style");
+  expect(await fontOf("main h1")).not.toContain("DotGothic16");
+  // 部品の見本は製品そのものなので、Dotwear のフォントのまま
+  expect(await fontOf(".component-demo")).toContain("DotGothic16");
+
+  // 別のページでも普通の見た目のまま。戻すと Dotwear の見た目になる
+  await page.goto("/getting-started/");
+  await expect(page.locator("html")).toHaveAttribute("data-style", "plain");
+  await page.getByRole("button", { name: "Dotwear style" }).click();
+  await expect(page.getByRole("button", { name: "Plain style" })).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-style", "plain");
+  expect(await fontOf("main h1")).toContain("DotGothic16");
+});

@@ -81,6 +81,17 @@ const current = Astro.url.pathname;
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Dotwear — Pixel-art icons and UI for business apps" />
     <meta name="twitter:card" content="summary_large_image" />
+    {/*
+      見た目の切り替え（Dotwear ／ 普通の文書の見た目）。初めて来た人には Dotwear の見た目を見せ、
+      選んだほうは localStorage に覚える。CSS より前に html に印を付けて、読み込みのときにちらつかないようにする
+    */}
+    <script is:inline>
+      try {
+        if (localStorage.getItem("dotwear-docs-style") === "plain") document.documentElement.dataset.style = "plain";
+      } catch {
+        /* localStorage が使えないときは Dotwear の見た目のまま */
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
@@ -94,6 +105,13 @@ const current = Astro.url.pathname;
         <a href="/icons/">Icons</a>
         {PRO_ENABLED && <a href="/pro/">Pro</a>}
         <a href="https://github.com/dotwear-dev/dotwear">GitHub</a>
+        {/*
+          JavaScript が動くときだけ出す（hidden を script で外す）。ボタンの名前は「押すと切り替わる先」の見た目にする。
+          名前が変わるので aria-pressed は付けない（押した状態と名前の両方が変わると、読み上げで意味が逆に聞こえるため）
+        */}
+        <button type="button" class="pixel-button style-toggle" hidden data-style-toggle>
+          Plain style
+        </button>
       </nav>
     </header>
     <div class="site-body">
@@ -119,5 +137,28 @@ const current = Astro.url.pathname;
         <slot />
       </main>
     </div>
+    <script>
+      const KEY = "dotwear-docs-style";
+      const root = document.documentElement;
+      const toggle = document.querySelector<HTMLButtonElement>("[data-style-toggle]");
+      if (toggle) {
+        const sync = () => {
+          toggle.textContent = root.dataset.style === "plain" ? "Dotwear style" : "Plain style";
+        };
+        sync();
+        toggle.hidden = false;
+        toggle.addEventListener("click", () => {
+          const plain = root.dataset.style !== "plain";
+          if (plain) root.dataset.style = "plain";
+          else delete root.dataset.style;
+          sync();
+          try {
+            localStorage.setItem(KEY, plain ? "plain" : "pixel");
+          } catch {
+            /* 保存できなくても、このページでの切り替えは効く */
+          }
+        });
+      }
+    </script>
   </body>
 </html>

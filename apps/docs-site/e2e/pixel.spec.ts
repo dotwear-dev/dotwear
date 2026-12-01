@@ -116,10 +116,13 @@ test.describe("検査用ページ（全アイコン × 全グリッド、2 倍�
 });
 
 test.describe("アイコン一覧（実際のサイトのレイアウト）", () => {
-  // ウィンドウの幅が奇数でも、中央寄せのせいで小数の位置にずれないことを確かめる
+  // ウィンドウの幅が奇数でも、中央寄せのせいで小数の位置にずれないことを確かめる。
+  // 普通の見た目（Plain style）では文字の高さが変わり、一覧が縦に小数の位置へずれうるので、両方の見た目で確かめる
+  for (const style of ["pixel", "plain"] as const)
   for (const width of [1280, 1281]) {
-    test(`幅 ${width}px で、32px 表示がにじまない`, async ({ page }) => {
+    test(`${style} の見た目・幅 ${width}px で、32px 表示がにじまない`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript((s) => localStorage.setItem("dotwear-docs-style", s), style);
       await page.goto("/icons/");
       // 読み込み後に React が有効になるまで待つ（表示倍率の初期値は 2 倍 = 32px）
       await expect(page.getByRole("button", { name: "2×" })).toHaveAttribute("aria-pressed", "true");

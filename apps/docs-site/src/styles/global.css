@@ -97,6 +97,7 @@ a {
 
 .site-header nav {
   display: flex;
+  align-items: center;
   gap: calc(8 * var(--dot));
 }
 
@@ -453,4 +454,117 @@ main {
 .demo-narrow {
   align-items: stretch;
   max-width: 320px;
+}
+
+/*
+ * 普通の文書の見た目（ヘッダーの「Plain style」。html[data-style="plain"]）。
+ * 長い文章を読みやすくするため、サイトの枠と本文だけをシステムのフォント・太字・細い線にする。
+ * 部品の見本・Theming の見本・アイコン一覧は製品そのものなので、下の「見本」の指定で Dotwear の見た目に戻す
+ */
+:root[data-style="plain"] {
+  --border: 1px;
+  --frame-inset: 0px;
+  --frame-inner: 0 0 0 0 transparent;
+  --plain-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Sans", sans-serif;
+  --plain-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --plain-radius: 6px;
+}
+
+:root[data-style="plain"] body {
+  font-family: var(--plain-font);
+  font-synthesis: initial;
+  -webkit-font-smoothing: auto;
+  line-height: 1.6;
+}
+
+:root[data-style="plain"] :is(h1, h2, h3, h4, th, dt) {
+  font-weight: 600;
+}
+
+:root[data-style="plain"] :is(h3, h4) {
+  font-size: 1.125rem;
+}
+
+:root[data-style="plain"] h2 {
+  font-size: 1.375rem;
+}
+
+:root[data-style="plain"] :is(strong, b) {
+  font-weight: 700;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+:root[data-style="plain"] :focus-visible {
+  outline-width: 2px;
+  outline-offset: 2px;
+}
+
+:root[data-style="plain"] .site-sidebar h2 {
+  font-size: 0.8125rem;
+  color: var(--dw-palette-3);
+}
+
+/* 選んでいる目次は ▶ ではなく太字で示す */
+:root[data-style="plain"] .site-sidebar a[aria-current="page"] {
+  font-weight: 600;
+}
+
+:root[data-style="plain"] .site-sidebar a[aria-current="page"]::before {
+  content: none;
+}
+
+:root[data-style="plain"] :is(.pixel-box, .pixel-button, .code-tabs-panel, .gallery-search input, .prose pre) {
+  border-radius: var(--plain-radius);
+  box-shadow: none;
+}
+
+:root[data-style="plain"] .pixel-button:active {
+  transform: none;
+}
+
+:root[data-style="plain"] .code-tabs-list [role="tab"] {
+  border-radius: var(--plain-radius) var(--plain-radius) 0 0;
+}
+
+:root[data-style="plain"] :is(.prose code, .prose pre, .code-tabs-panel pre) {
+  font-family: var(--plain-mono);
+  font-size: 0.875rem;
+}
+
+:root[data-style="plain"] .prose :not(pre) > code {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dw-color-fg) 8%, transparent);
+}
+
+/* ロゴの文字は普通の見た目でもピクセルのフォントのまま（ブランドの一部） */
+:root[data-style="plain"] .brand-name {
+  font-family: var(--dw-typography-family);
+  -webkit-font-smoothing: none;
+}
+
+/* 見本は普通の見た目でも Dotwear のまま。:root と同じ値に戻す */
+:root[data-style="plain"] :is(.component-demo, .theme-preview, .gallery-grid, .gallery-detail) {
+  --border: calc(var(--dw-shape-border-width) * var(--dot));
+  --frame-inset: calc((var(--dw-shape-border-gap) + var(--dw-shape-border-inner-width)) * var(--dot));
+  --frame-inner:
+    inset 0 0 0 calc(var(--dw-shape-border-gap) * var(--dot)) var(--surface),
+    inset 0 0 0 var(--frame-inset) var(--dw-color-border);
+  font-family: var(--dw-typography-family);
+  font-synthesis: none;
+  -webkit-font-smoothing: none;
+  line-height: 1.7;
+}
+
+:root[data-style="plain"] :is(.component-demo, .theme-preview, .gallery-grid) :is(.pixel-box, .pixel-button),
+:root[data-style="plain"] .gallery-detail.pixel-box,
+:root[data-style="plain"] .gallery-detail .pixel-button {
+  border-radius: 0;
+  box-shadow: var(--frame-inner), var(--dot) var(--dot) 0 var(--dw-color-border);
+}
+
+:root[data-style="plain"] :is(.component-demo, .theme-preview, .gallery-grid, .gallery-detail) :is(h1, h2, h3, h4, strong, b, dt) {
+  font-weight: normal;
 }
