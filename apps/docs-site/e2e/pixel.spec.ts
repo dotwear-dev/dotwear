@@ -121,6 +121,9 @@ test.describe("アイコン一覧（実際のサイトのレイアウト）", ()
   for (const style of ["pixel", "plain"] as const)
   for (const width of [1280, 1281]) {
     test(`${style} の見た目・幅 ${width}px で、32px 表示がにじまない`, async ({ page }) => {
+      // 一覧のすべてのアイコン（Pro を含めて 100 個以上）を 1 つずつ写して比べるので、CI では既定の 30 秒に近づく。
+      // 手元では 6〜9 秒。アイコンが増えても落ちないよう長めにする
+      test.setTimeout(120_000);
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript((s) => localStorage.setItem("dotwear-docs-style", s), style);
       await page.goto("/icons/");
