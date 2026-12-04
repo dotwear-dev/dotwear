@@ -60,7 +60,9 @@ describe("exportPublic（実際のリポジトリで）", () => {
     for (const doc of ["docs/02_architecture.md", "CLAUDE.md"]) {
       expect(await readFile(path.join(tmp, doc), "utf8")).not.toMatch(/<!-- private(:start|:end)? -->\s*$/m);
     }
-  });
+    // 実際のリポジトリのファイルを全部書き写すので、CI でほかのパッケージのテストと同時に動くと 5 秒（既定）を超えることがある。
+    // 手元では 0.3 秒ほど。時間切れになると、裏で書き写しが続いたまま後のテストが出力先を消そうとして連鎖して落ちるので、長めにする
+  }, 60_000);
 
   it("戦略の言葉が残っていたら書き出しを失敗させ、出力先を消す", async () => {
     expect(findForbidden("a\n年額で売る\nb", "x.md")).toEqual(["x.md:2: 「年額」"]);
